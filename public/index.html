@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartStock | Gestão Inteligente</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f4f6fa;
+    color: #202735;
+}
+
+.sidebar {
+    width: 240px;
+    height: 100vh;
+    background: #182338;
+    color: white;
+    position: fixed;
+    padding: 25px 18px;
+}
+
+.logo {
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 35px;
+}
+
+.logo span {
+    color: #56b4fc;
+}
+
+.sidebar button {
+    display: block;
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: #cbd5e1;
+    padding: 14px;
+    text-align: left;
+    cursor: pointer;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    font-size: 15px;
+}
+
+.sidebar button:hover,
+.sidebar button.active {
+    background: #293b59;
+    color: white;
+}
+
+.main {
+    margin-left: 240px;
+    padding: 30px;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    gap: 20px;
+}
+
+header h1 {
+    font-size: 26px;
+}
+
+header p {
+    color: #718096;
+    margin-top: 5px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: white;
+    border-radius: 12px;
+    padding: 22px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+
+.card small {
+    color: #718096;
+    display: block;
+    margin-bottom: 12px;
+}
+
+.card h2 {
+    font-size: 28px;
+}
+
+.card p {
+    color: #718096;
+    margin-top: 8px;
+    font-size: 13px;
+}
+
+.content {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 25px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+
+.content h2 {
+    margin-bottom: 20px;
+    font-size: 19px;
+}
+
+input, select, textarea {
+    padding: 11px;
+    border: 1px solid #d9e0e8;
+    border-radius: 7px;
+    width: 100%;
+    margin-bottom: 12px;
+    outline: none;
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: #3b82f6;
+}
+
+button.primary {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 11px 17px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+button.primary:hover {
+    background: #1d4ed8;
+}
+
+button.danger {
+    background: #dc2626;
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 7px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 14px 10px;
+    border-bottom: 1px solid #edf0f5;
+    text-align: left;
+    font-size: 14px;
+}
+
+th {
+    color: #718096;
+    font-size: 13px;
+}
+
+.badge {
+    background: #fee2e2;
+    color: #b91c1c;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.hidden {
+    display: none;
+}
+
+.message {
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    display: none;
+}
+
+.message.show {
+    display: block;
+}
+
+.message.success {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.message.error {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+@media(max-width:1100px) {
+    .cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width:750px) {
+    .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+    }
+
+    .main {
+        margin-left: 0;
+        padding: 15px;
+    }
+
+    .cards {
+        grid-template-columns: 1fr;
+    }
+
+    header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    table {
+        min-width: 650px;
+    }
+
+    .table-wrapper {
+        overflow-x: auto;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <div class="logo">Smart<span>Stock</span></div>
+
+    <button class="active" onclick="abrirPagina('dashboard',this)">Dashboard</button>
+    <button onclick="abrirPagina('produtos',this)">Produtos</button>
+    <button onclick="abrirPagina('movimentacoes',this)">Movimentações</button>
+    <button onclick="abrirPagina('alertas',this)">Estoque baixo</button>
+    <button onclick="abrirPagina('relatorios',this)">Relatórios</button>
+</div>
+
+<div class="main">
+
+<header>
+    <div>
+        <h1 id="titulo">Dashboard</h1>
+        <p>Gerenciamento inteligente de estoque</p>
+    </div>
+    <button class="primary" onclick="carregarTudo()">Atualizar dados</button>
+</header>
+
+<div id="mensagem" class="message"></div>
+
+<!-- DASHBOARD -->
+<section id="dashboard">
+
+    <div class="cards">
+        <div class="card">
+            <small>Total de produtos</small>
+            <h2 id="totalProdutos">0</h2>
+            <p>Produtos cadastrados</p>
+        </div>
+
+        <div class="card">
+            <small>Itens em estoque</small>
+            <h2 id="totalItens">0</h2>
+            <p>Quantidade total</p>
+        </div>
+
+        <div class="card">
+            <small>Valor do estoque</small>
+            <h2 id="valorEstoque">R$ 0,00</h2>
+            <p>Valor estimado</p>
+        </div>
+
+        <div class="card">
+            <small>Estoque baixo</small>
+            <h2 id="totalBaixo">0</h2>
+            <p>Produtos que precisam de atenção</p>
+        </div>
+    </div>
+
+    <div class="content">
+        <h2>Produtos cadastrados</h2>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Produto</th>
+                        <th>Categoria</th>
+                        <th>Quantidade</th>
+                        <th>Preço</th>
+                    </tr>
+                </thead>
+                <tbody id="dashboardProdutos"></tbody>
+            </table>
+        </div>
+    </div>
+
+</section>
+
+<!-- PRODUTOS -->
+<section id="produtos" class="hidden">
+
+    <div class="content">
+        <h2>Cadastrar produto</h2>
+
+        <form id="formProduto">
+            <input name="nome" placeholder="Nome do produto" required>
+            <input name="categoria" placeholder="Categoria">
+            <input name="quantidade" type="number" placeholder="Quantidade" min="0" required>
+            <input name="estoque_minimo" type="number" placeholder="Estoque mínimo" min="0" value="10" required>
+            <input name="preco" type="number" placeholder="Preço unitário" min="0" step="0.01" required>
+
+            <button class="primary" type="submit">Cadastrar produto</button>
+        </form>
+    </div>
+
+    <div class="content">
+        <h2>Lista de produtos</h2>
+        <input id="buscaProduto" placeholder="Buscar produto..." oninput="listarProdutos()">
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Produto</th>
+                        <th>Categoria</th>
+                        <th>Quantidade</th>
+                        <th>Mínimo</th>
+                        <th>Preço</th>
+                    </tr>
+                </thead>
+                <tbody id="listaProdutos"></tbody>
+            </table>
+        </div>
+    </div>
+
+</section>
+
+<!-- MOVIMENTAÇÕES -->
+<section id="movimentacoes" class="hidden">
+
+    <div class="content">
+        <h2>Registrar movimentação</h2>
+
+        <form id="formMovimentacao">
+            <select name="produto_id" id="produtoMovimentacao" required>
+                <option value="">Selecione um produto</option>
+            </select>
+
+            <select name="tipo" required>
+                <option value="">Tipo de movimentação</option>
+                <option value="entrada">Entrada</option>
+                <option value="saida">Saída</option>
+            </select>
+
+            <input name="quantidade" type="number" min="1" placeholder="Quantidade" required>
+            <input name="responsavel_nome" placeholder="Responsável">
+            <textarea name="observacao" placeholder="Observação"></textarea>
+
+            <button class="primary" type="submit">Registrar</button>
+        </form>
+    </div>
+
+    <div class="content">
+        <h2>Histórico de movimentações</h2>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Produto</th>
+                        <th>Tipo</th>
+                        <th>Quantidade</th>
+                        <th>Responsável</th>
+                        <th>Data</th>
+                    </tr>
+                </thead>
+                <tbody id="listaMovimentacoes"></tbody>
+            </table>
+        </div>
+    </div>
+
+</section>
+
+<!-- ALERTAS -->
+<section id="alertas" class="hidden">
+
+    <div class="content">
+        <h2>Produtos com estoque baixo</h2>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Produto</th>
+                        <th>Categoria</th>
+                        <th>Estoque atual</th>
+                        <th>Estoque mínimo</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="listaAlertas"></tbody>
+            </table>
+        </div>
+    </div>
+
+</section>
+
+<!-- RELATÓRIOS -->
+<section id="relatorios" class="hidden">
+
+    <div class="content">
+        <h2>Resumo do estoque</h2>
+
+        <select id="periodoRelatorio">
+            <option value="7">Últimos 7 dias</option>
+            <option value="30" selected>Últimos 30 dias</option>
+            <option value="90">Últimos 90 dias</option>
+            <option value="180">Últimos 180 dias</option>
+            <option value="365">Último ano</option>
+        </select>
+
+        <button class="primary" onclick="carregarRelatorio()">Gerar relatório</button>
+
+        <div class="cards" style="margin-top:25px">
+            <div class="card">
+                <small>Total de produtos</small>
+                <h2 id="relProdutos">0</h2>
+            </div>
+
+            <div class="card">
+                <small>Total de itens</small>
+                <h2 id="relItens">0</h2>
+            </div>
+
+            <div class="card">
+                <small>Valor do estoque</small>
+                <h2 id="relValor">R$ 0,00</h2>
+            </div>
+
+            <div class="card">
+                <small>Produtos em estoque baixo</small>
+                <h2 id="relBaixo">0</h2>
+            </div>
+        </div>
+
+        <h2 style="margin-top:25px">Movimentações no período</h2>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tipo</th>
+                        <th>Registros</th>
+                        <th>Quantidade de itens</th>
+                    </tr>
+                </thead>
+                <tbody id="relMovimentacoes"></tbody>
+            </table>
+        </div>
+    </div>
+
+</section>
+
+</div>
+
+<script>
+const API = '/api';
+const CHAVE = 'smartstock_chave_2026';
+
+async function requisicao(url, options = {}) {
+    const resposta = await fetch(url, {
+        ...options,
+        headers: {
+            'Content-Type': 'application/json',
+            'x-api-key': CHAVE,
+            ...(options.headers || {})
+        }
+    });
+
+    const dados = await resposta.json();
+
+    if (!resposta.ok) {
+        throw new Error(dados.erro || 'Erro na solicitação.');
+    }
+
+    return dados;
+}
+
+function mostrarMensagem(texto, tipo = 'success') {
+    const elemento = document.getElementById('mensagem');
+    elemento.textContent = texto;
+    elemento.className = 'message show ' + tipo;
+
+    setTimeout(() => {
+        elemento.className = 'message';
+    }, 4000);
+}
+
+function abrirPagina(pagina, botao) {
+    document.querySelectorAll('main section');
+
+    document.querySelectorAll('.main section').forEach(secao => {
+        secao.classList.add('hidden');
+    });
+
+    document.getElementById(pagina).classList.remove('hidden');
+
+    document.querySelectorAll('.sidebar button').forEach(b => {
+        b.classList.remove('active');
+    });
+
+    botao.classList.add('active');
+
+    const titulos = {
+        dashboard: 'Dashboard',
+        produtos: 'Produtos',
+        movimentacoes: 'Movimentações',
+        alertas: 'Estoque baixo',
+        relatorios: 'Relatórios'
+    };
+
+    document.getElementById('titulo').textContent = titulos[pagina];
+
+    if (pagina === 'relatorios') carregarRelatorio();
+}
+
+function formatarMoeda(valor) {
+    return Number(valor || 0).toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: 'BRL'
+    });
+}
+
+function formatarData(data) {
+    if (!data) return '-';
+
+    return new Date(data).toLocaleString('pt-BR');
+}
+
+async function carregarDashboard() {
+    const produtos = await requisicao(API + '/produtos');
+    const baixo = await requisicao(API + '/estoque/baixo');
+
+    const total = produtos.reduce((s, p) => s + Number(p.quantidade), 0);
+    const valor = produtos.reduce((s, p) => s + Number(p.quantidade) * Number(p.preco), 0);
+
+    document.getElementById('totalProdutos').textContent = produtos.length;
+    document.getElementById('totalItens').textContent = total;
+    document.getElementById('valorEstoque').textContent = formatarMoeda(valor);
+    document.getElementById('totalBaixo').textContent = baixo.length;
+
+    document.getElementById('dashboardProdutos').innerHTML = produtos.map(p => `
+        <tr>
+            <td>${p.nome}</td>
+            <td>${p.categoria || '-'}</td>
+            <td>${p.quantidade}</td>
+            <td>${formatarMoeda(p.preco)}</td>
+        </tr>
+    `).join('');
+}
+
+async function listarProdutos() {
+    const busca = document.getElementById('buscaProduto').value;
+
+    const produtos = await requisicao(
+        API + '/produtos?busca=' + encodeURIComponent(busca)
+    );
+
+    document.getElementById('listaProdutos').innerHTML = produtos.map(p => `
+        <tr>
+            <td>${p.nome}</td>
+            <td>${p.categoria || '-'}</td>
+            <td>${p.quantidade}</td>
+            <td>${p.estoque_minimo}</td>
+            <td>${formatarMoeda(p.preco)}</td>
+        </tr>
+    `).join('');
+
+    document.getElementById('produtoMovimentacao').innerHTML =
+        '<option value="">Selecione um produto</option>' +
+        produtos.map(p => `
+            <option value="${p.id}">${p.nome}</option>
+        `).join('');
+}
+
+async function carregarAlertas() {
+    const produtos = await requisicao(API + '/estoque/baixo');
+
+    document.getElementById('listaAlertas').innerHTML = produtos.map(p => `
+        <tr>
+            <td>${p.nome}</td>
+            <td>${p.categoria || '-'}</td>
+            <td>${p.quantidade}</td>
+            <td>${p.estoque_minimo}</td>
+            <td><span class="badge">Estoque baixo</span></td>
+        </tr>
+    `).join('');
+}
+
+async function carregarMovimentacoes() {
+    const dados = await requisicao(API + '/movimentacoes');
+
+    document.getElementById('listaMovimentacoes').innerHTML = dados.map(m => `
+        <tr>
+            <td>${m.produto_nome}</td>
+            <td>${m.tipo === 'entrada' ? 'Entrada' : 'Saída'}</td>
+            <td>${m.quantidade}</td>
+            <td>${m.responsavel_nome || '-'}</td>
+            <td>${formatarData(m.criado_em)}</td>
+        </tr>
+    `).join('');
+}
+
+async function carregarRelatorio() {
+    const dias = document.getElementById('periodoRelatorio').value;
+
+    const dados = await requisicao(API + '/relatorios/resumo?dias=' + dias);
+
+    const e = dados.estoque;
+
+    document.getElementById('relProdutos').textContent = e.total_produtos;
+    document.getElementById('relItens').textContent = e.total_itens;
+    document.getElementById('relValor').textContent = formatarMoeda(e.valor_total);
+    document.getElementById('relBaixo').textContent = e.estoque_baixo;
+
+    document.getElementById('relMovimentacoes').innerHTML =
+        dados.movimentacoes.map(m => `
+            <tr>
+                <td>${m.tipo === 'entrada' ? 'Entrada' : 'Saída'}</td>
+                <td>${m.quantidade_movimentacoes}</td>
+                <td>${m.total_quantidade}</td>
+            </tr>
+        `).join('');
+}
+
+async function carregarTudo() {
+    try {
+        await carregarDashboard();
+        await listarProdutos();
+        await carregarAlertas();
+        await carregarMovimentacoes();
+        mostrarMensagem('Dados atualizados.');
+    } catch (erro) {
+        mostrarMensagem(erro.message, 'error');
+    }
+}
+
+document.getElementById('formProduto').addEventListener('submit', async e => {
+    e.preventDefault();
+
+    const form = new FormData(e.target);
+    const dados = Object.fromEntries(form.entries());
+
+    dados.quantidade = Number(dados.quantidade);
+    dados.estoque_minimo = Number(dados.estoque_minimo);
+    dados.preco = Number(dados.preco);
+
+    try {
+        await requisicao(API + '/produtos', {
+            method: 'POST',
+            body: JSON.stringify(dados)
+        });
+
+        e.target.reset();
+        mostrarMensagem('Produto cadastrado com sucesso.');
+        await carregarTudo();
+    } catch (erro) {
+        mostrarMensagem(erro.message, 'error');
+    }
+});
+
+document.getElementById('formMovimentacao').addEventListener('submit', async e => {
+    e.preventDefault();
+
+    const form = new FormData(e.target);
+    const dados = Object.fromEntries(form.entries());
+
+    dados.produto_id = Number(dados.produto_id);
+    dados.quantidade = Number(dados.quantidade);
+
+    try {
+        await requisicao(API + '/movimentacoes', {
+            method: 'POST',
+            body: JSON.stringify(dados)
+        });
+
+        e.target.reset();
+        mostrarMensagem('Movimentação registrada.');
+        await carregarTudo();
+    } catch (erro) {
+        mostrarMensagem(erro.message, 'error');
+    }
+});
+
+carregarTudo();
+</script>
+
+</body>
+</html>
