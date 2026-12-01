@@ -1,0 +1,342 @@
+
+{
+  "name": "SmartStock - Automacoes",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "smartstock-produtos",
+        "responseMode": "responseNode"
+      },
+      "id": "webhook-produtos",
+      "name": "Webhook - Produtos",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:3000/api/produtos",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "smartstock_chave_2026"
+            }
+          ]
+        }
+      },
+      "id": "http-produtos",
+      "name": "Consultar Produtos",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [250, 0]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "id": "res-produtos",
+      "name": "Resposta Produtos",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [500, 0]
+    },
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "smartstock-alertas",
+        "responseMode": "responseNode"
+      },
+      "id": "webhook-alertas",
+      "name": "Webhook - Alertas",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 250]
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:3000/api/estoque/baixo",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "smartstock_chave_2026"
+            }
+          ]
+        }
+      },
+      "id": "http-alertas",
+      "name": "Consultar Estoque Baixo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [250, 250]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "id": "res-alertas",
+      "name": "Resposta Alertas",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [500, 250]
+    },
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "smartstock-movimentacoes",
+        "responseMode": "responseNode"
+      },
+      "id": "webhook-historico",
+      "name": "Webhook - Historico",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 500]
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:3000/api/movimentacoes",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "smartstock_chave_2026"
+            }
+          ]
+        }
+      },
+      "id": "http-historico",
+      "name": "Consultar Movimentacoes",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [250, 500]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "id": "res-historico",
+      "name": "Resposta Historico",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [500, 500]
+    },
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "smartstock-relatorio",
+        "responseMode": "responseNode"
+      },
+      "id": "webhook-relatorio",
+      "name": "Webhook - Relatorio",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 750]
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:3000/api/relatorios/resumo",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "smartstock_chave_2026"
+            }
+          ]
+        }
+      },
+      "id": "http-relatorio",
+      "name": "Consultar Relatorio",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [250, 750]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "id": "res-relatorio",
+      "name": "Resposta Relatorio",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [500, 750]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "smartstock-registrar-movimentacao",
+        "responseMode": "responseNode"
+      },
+      "id": "webhook-registro",
+      "name": "Webhook - Registrar Movimentacao",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 1000]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:3000/api/movimentacoes",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "smartstock_chave_2026"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.body }}",
+        "options": {}
+      },
+      "id": "http-registro",
+      "name": "Registrar Movimentacao",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [250, 1000]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "id": "res-registro",
+      "name": "Resposta Registro",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [500, 1000]
+    }
+  ],
+  "connections": {
+    "Webhook - Produtos": {
+      "main": [
+        [
+          {
+            "node": "Consultar Produtos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar Produtos": {
+      "main": [
+        [
+          {
+            "node": "Resposta Produtos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook - Alertas": {
+      "main": [
+        [
+          {
+            "node": "Consultar Estoque Baixo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar Estoque Baixo": {
+      "main": [
+        [
+          {
+            "node": "Resposta Alertas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook - Historico": {
+      "main": [
+        [
+          {
+            "node": "Consultar Movimentacoes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar Movimentacoes": {
+      "main": [
+        [
+          {
+            "node": "Resposta Historico",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook - Relatorio": {
+      "main": [
+        [
+          {
+            "node": "Consultar Relatorio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar Relatorio": {
+      "main": [
+        [
+          {
+            "node": "Resposta Relatorio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook - Registrar Movimentacao": {
+      "main": [
+        [
+          {
+            "node": "Registrar Movimentacao",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar Movimentacao": {
+      "main": [
+        [
+          {
+            "node": "Resposta Registro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
